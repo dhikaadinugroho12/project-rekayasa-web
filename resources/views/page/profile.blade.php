@@ -9,9 +9,8 @@
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-white text-center py-4">
                         <h2 class="card-tittle mb-0">Profile Mahasiswa</h2>
-                        <center><img src="{{ asset('image/gua.jpg') }}"
-                        alt="profile image" class="img-fluid rounded-circle mt-3"
-                        style="width: 150px; height: 150px; object-fit: cover;"></center>
+                        <center><img src="{{ asset('gambar.jpg') }}" alt="profile image" class="img-fluid rounded-circle mt-3"
+                                style="width: 150px; height: 150px; object-fit: cover;"></center>
                     </div>
                     <div class="card-body px-4">
                         <ul class="list-group list-group-flush">
