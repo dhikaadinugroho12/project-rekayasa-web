@@ -1,26 +1,38 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-primary shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
     <div class="container">
-        <a class="navbar-brand text-white" href="#">UNPAM - SIstem Informasi</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+        <a class="navbar-brand fw-bold" href="{{ route('home') }}">
+            UNPAM - Sistem Informasi
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
             <ul class="navbar-nav ms-auto">
+
                 <li class="nav-item">
-                    <a href="{{ url('/') }}" class="nav-link">Home</a>
+                    <a class="nav-link" href="{{ route('home') }}">Home</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="{{ url('/profile') }}" class="nav-link">Profile</a>
+                    <a class="nav-link" href="{{ route('profile') }}">Profile</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="{{ url('/project') }}" class="nav-link">Project</a>
+                    <a class="nav-link" href="{{ route('project.index') }}">Project</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="{{ url('/about') }}" class="nav-link">About</a>
+                    <a class="nav-link" href="{{ route('about') }}">About</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="{{ url('/admin') }}" class="nav-link">Admin</a>
+                    <a class="nav-link" href="{{ route('login') }}">Admin</a>
                 </li>
+
             </ul>
         </div>
+    </div>
 </nav>

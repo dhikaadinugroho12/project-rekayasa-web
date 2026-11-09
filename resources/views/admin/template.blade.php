@@ -4,71 +4,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - @yield('title', 'Dashboard')</title>
 
-    <title>@yield('title', 'Admin Panel')</title>
-
-    {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    {{-- DataTables CSS --}}
-    <link rel="stylesheet" href="{{ asset('DataTables/datatables.min.css') }}">
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
     <style>
-        body {
-            background-color: #f8f9fa;
-            margin: 0;
+        * {
+            box-sizing: border-box;
         }
 
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
         .admin-sidebar {
             width: 250px;
+            min-width: 250px;
             background-color: #343a40;
-            color: #fff;
+            color: white;
+            padding: 25px 20px;
             min-height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding-top: 20px;
         }
 
-        .admin-sidebar .nav-link {
-            color: #fff;
-            padding: 12px 20px;
+        .sidebar-title {
+            text-align: center;
+            font-size: 23px;
+            font-weight: bold;
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #555;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-menu a {
             display: block;
+            padding: 12px 15px;
+            color: #ddd;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
         }
 
-        .admin-sidebar .nav-link:hover {
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
             background-color: #495057;
-            color: #fff;
+            color: white;
         }
 
-        .admin-content {
-            margin-left: 250px;
-            padding: 30px;
-            min-width: 0;
+        .logout-form {
+            margin-top: 8px;
         }
 
-        .admin-content .table {
+        .logout-button {
             width: 100%;
-            background-color: #fff;
+            padding: 12px 15px;
+            text-align: left;
+            color: #f8d7da;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
         }
 
-        .admin-content .table th,
-        .admin-content .table td {
-            vertical-align: middle;
-            padding: 12px;
+        .logout-button:hover {
+            background-color: #842029;
+            color: white;
+        }
+
+        /* CONTENT */
+        .admin-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .admin-header {
+            background-color: white;
+            padding: 18px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .admin-header span {
+            color: #555;
         }
 
         @media (max-width: 768px) {
+            .admin-wrapper {
+                flex-direction: column;
+            }
+
             .admin-sidebar {
                 width: 100%;
+                min-width: 100%;
                 min-height: auto;
-                position: relative;
             }
 
             .admin-content {
-                margin-left: 0;
                 padding: 15px;
             }
         }
@@ -76,54 +130,59 @@
 </head>
 
 <body>
-    <div class="admin-sidebar shadow">
-        <h4 class="text-center fw-bold text-white pb-3 border-bottom border-secondary">
-            Admin Panel
-        </h4>
 
-        <ul class="nav flex-column mt-3">
-            <li class="nav-item">
-                <a class="nav-link" href="{{ route('admin.home') }}">
+    <div class="admin-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <div class="sidebar-title">
+                ADMIN PANEL
+            </div>
+
+            <nav class="sidebar-menu">
+
+                <a href="{{ route('admin.home') }}" class="{{ request()->routeIs('admin.home') ? 'active' : '' }}">
                     Dashboard
                 </a>
-            </li>
 
-            <li class="nav-item">
-                <a class="nav-link" href="{{ route('admin.projects.index') }}">
+                <a href="{{ route('admin.projects.index') }}"
+                    class="{{ request()->routeIs('admin.projects.*') ? 'active' : '' }}">
                     Project
                 </a>
-            </li>
-        </ul>
-    </div>
 
-    <div class="admin-content">
-        <div
-            class="d-flex justify-content-between align-items-center
-                    pb-3 mb-4 border-bottom bg-white p-3 rounded shadow-sm">
-            <h3 class="fw-bold mb-0">@yield('title', 'Dashboard')</h3>
-            <span class="text-muted fw-semibold">Halo, Administrator</span>
-        </div>
+                <!-- LOGOUT TEPAT DI BAWAH PROJECT -->
+                <form action="{{ route('actionLogout') }}" method="POST" class="logout-form">
+                    @csrf
 
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+
+            </nav>
+
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="admin-content">
+
+            <div class="admin-header">
+                <h5>@yield('title', 'Dashboard')</h5>
+
+                <span>
+                    Halo, {{ Auth::user()->name }}
+                </span>
             </div>
-        @endif
 
-        @yield('content')
+            @yield('content')
+
+        </main>
+
     </div>
 
-    {{-- jQuery --}}
-    <script src="{{ asset('DataTables/jquery-3.6.1.js') }}"></script>
-
-    {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    {{-- DataTables JS --}}
-    <script src="{{ asset('DataTables/datatables.min.js') }}"></script>
-
-    @stack('scripts')
 </body>
 
 </html>

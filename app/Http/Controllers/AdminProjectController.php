@@ -1,6 +1,4 @@
-<?php
-
-namespace App\Http\Controllers;
+<?php namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Project;
@@ -8,10 +6,17 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminProjectController extends Controller
 {
-    // Menampilkan semua project
-    public function index()
+    // Menampilkan semua project dan fitur pencarian
+    public function index(Request $request)
     {
-        $projects = Project::latest()->get();
+        $projects = Project::when($request->search, function ($query, $search) {
+            $query
+                ->where('title', 'like', '%' . $search . '%')
+                ->orWhere('description', 'like', '%' . $search . '%')
+                ->orWhere('technology', 'like', '%' . $search . '%');
+        })
+            ->latest()
+            ->get();
 
         return view('admin.projects.index', compact('projects'));
     }
@@ -48,7 +53,7 @@ class AdminProjectController extends Controller
         return view('admin.projects.show', compact('project'));
     }
 
-    // Menampilkan form edit
+    // Menampilkan form edit project
     public function edit(string $id)
     {
         $project = Project::findOrFail($id);
@@ -56,7 +61,7 @@ class AdminProjectController extends Controller
         return view('admin.projects.edit', compact('project'));
     }
 
-    // Menyimpan perubahan project
+    // Memperbarui data project
     public function update(Request $request, string $id)
     {
         $project = Project::findOrFail($id);
@@ -69,19 +74,14 @@ class AdminProjectController extends Controller
             'images' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        // Jangan menimpa gambar lama jika tidak ada gambar baru
-        unset($validated['images']);
-
         if ($request->hasFile('images')) {
-            $oldImage = $project->images;
-
-            $newImage = $request->file('images')->store('projects', 'public');
-
-            $validated['images'] = $newImage;
-
-            if ($oldImage) {
-                Storage::disk('public')->delete($oldImage);
+            if ($project->images) {
+                Storage::disk('public')->delete($project->images);
             }
+
+            $validated['images'] = $request->file('images')->store('projects', 'public');
+        } else {
+            unset($validated['images']);
         }
 
         $project->update($validated);
