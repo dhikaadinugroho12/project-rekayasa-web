@@ -6,8 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - @yield('title', 'Dashboard')</title>
 
+    <!-- BOOTSTRAP -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- CSS ADMIN -->
     <style>
         * {
             box-sizing: border-box;
@@ -111,6 +113,7 @@
             color: #555;
         }
 
+        /* RESPONSIVE ADMIN */
         @media (max-width: 768px) {
             .admin-wrapper {
                 flex-direction: column;
@@ -127,6 +130,10 @@
             }
         }
     </style>
+
+    <!-- CSS DARI HALAMAN -->
+    @stack('styles')
+
 </head>
 
 <body>
@@ -151,7 +158,7 @@
                     Project
                 </a>
 
-                <!-- LOGOUT TEPAT DI BAWAH PROJECT -->
+                <!-- LOGOUT -->
                 <form action="{{ route('actionLogout') }}" method="POST" class="logout-form">
                     @csrf
 
@@ -181,6 +188,7 @@
 
     </div>
 
+    <!-- BOOTSTRAP JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

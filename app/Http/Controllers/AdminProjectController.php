@@ -1,7 +1,9 @@
-<?php namespace App\Http\Controllers;
+<?php
 
+namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Project;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 
 class AdminProjectController extends Controller
@@ -10,13 +12,12 @@ class AdminProjectController extends Controller
     public function index(Request $request)
     {
         $projects = Project::when($request->search, function ($query, $search) {
-            $query
-                ->where('title', 'like', '%' . $search . '%')
-                ->orWhere('description', 'like', '%' . $search . '%')
-                ->orWhere('technology', 'like', '%' . $search . '%');
+            $query->where('title', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%')
+                  ->orWhere('teknologi', 'like', '%' . $search . '%');
         })
-            ->latest()
-            ->get();
+        ->latest()
+        ->get();
 
         return view('admin.projects.index', compact('projects'));
     }
@@ -31,18 +32,20 @@ class AdminProjectController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title'       => 'required|string|max:255',
             'description' => 'required|string',
-            'technology' => 'required|string|max:255',
-            'status' => 'required|string|max:50',
-            'images' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'teknologi'   => 'required|string|max:255',
+            'status'      => 'required|string|max:50',
+            'image'       => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $validated['images'] = $request->file('images')->store('projects', 'public');
+        $validated['image'] = $request->file('image')->store('projects', 'public');
 
         Project::create($validated);
 
-        return redirect()->route('admin.projects.index')->with('success', 'Project berhasil ditambahkan.');
+        return redirect()
+            ->route('admin.projects.index')
+            ->with('success', 'Project berhasil ditambahkan.');
     }
 
     // Menampilkan detail project
@@ -67,26 +70,26 @@ class AdminProjectController extends Controller
         $project = Project::findOrFail($id);
 
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title'       => 'required|string|max:255',
             'description' => 'required|string',
-            'technology' => 'required|string|max:255',
-            'status' => 'required|string|max:50',
-            'images' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'teknologi'   => 'required|string|max:255',
+            'status'      => 'required|string|max:50',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        if ($request->hasFile('images')) {
-            if ($project->images) {
-                Storage::disk('public')->delete($project->images);
+        if ($request->hasFile('image')) {
+            if ($project->image) {
+                Storage::disk('public')->delete($project->image);
             }
 
-            $validated['images'] = $request->file('images')->store('projects', 'public');
-        } else {
-            unset($validated['images']);
+            $validated['image'] = $request->file('image')->store('projects', 'public');
         }
 
         $project->update($validated);
 
-        return redirect()->route('admin.projects.index')->with('success', 'Project berhasil diperbarui.');
+        return redirect()
+            ->route('admin.projects.index')
+            ->with('success', 'Project berhasil diperbarui.');
     }
 
     // Menghapus project
@@ -94,12 +97,43 @@ class AdminProjectController extends Controller
     {
         $project = Project::findOrFail($id);
 
-        if ($project->images) {
-            Storage::disk('public')->delete($project->images);
+        if ($project->image) {
+            Storage::disk('public')->delete($project->image);
         }
 
         $project->delete();
 
-        return redirect()->route('admin.projects.index')->with('success', 'Project berhasil dihapus.');
+        return redirect()
+            ->route('admin.projects.index')
+            ->with('success', 'Project berhasil dihapus.');
+    }
+
+    // Export PDF semua project
+    public function exportPdf()
+    {
+        $projects = Project::all();
+
+        $pdf = Pdf::loadView('admin.projects.pdf', compact('projects'));
+
+        $pdf->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-projects.pdf');
+    }
+
+    // Export PDF detail project berdasarkan ID
+    public function exportPdfById($id)
+    {
+        $project = Project::findOrFail($id);
+
+        $pdf = Pdf::loadView(
+            'admin.projects.pdf_single',
+            compact('project')
+        );
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->stream(
+            'laporan-project-' . $project->id . '.pdf'
+        );
     }
 }

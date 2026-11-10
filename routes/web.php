@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AdminProjectController;
@@ -52,6 +51,10 @@ Route::prefix('admin')
             return view('admin.home');
         })->name('home');
 
+        Route::get('/projects/export-pdf', [AdminProjectController::class, 'exportPdf'])->name('projects.exportPdf');
+
+        Route::get('projects/{id}/pdf', [AdminProjectController::class, 'exportPdfById'])->name('projects.pdfSingle');
+        
         // CRUD PROJECT ADMIN
         Route::resource('projects', AdminProjectController::class);
 
