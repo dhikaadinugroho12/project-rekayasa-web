@@ -1,12 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Laporan Data Project</title>
-
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -21,8 +18,6 @@
         .subtitle {
             text-align: center;
             margin-bottom: 20px;
-            font-size: 14px;
-            color: #555;
         }
 
         table {
@@ -30,7 +25,7 @@
             border-collapse: collapse;
         }
 
-        th,
+        th, 
         td {
             border: 1px solid #000;
             padding: 8px;
@@ -45,8 +40,8 @@
 
 <body>
     <h2>LAPORAN DATA PROJECT</h2>
-    <div class="subtitle">Tanggal Cetak : {{ date('d-m-Y') }}</div>
-    <table style="width: 100%; border: 1px solid #000; border-collapse: collapse;">
+    <div class="subtitle">Tanggal Cetak : {{ date ('d-m-Y')}}</div>
+    <table>
         <thead>
             <tr>
                 <th>No</th>
@@ -58,21 +53,20 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($projects as $index => $project)
-                <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>
-                        <img src="{{ public_path('images/' . $project->image) }}" alt="{{ $project->title }}"
-                            style="width: 100px; height: auto;">
-                    </td>
-                    <td>{{ $project->title }}</td>
-                    <td>{{ $project->description }}</td>
-                    <td>{{ $project->teknologi }}</td>
-                    <td>{{ $project->status }}</td>
-                </tr>
+            @foreach ($projects as $index => $projects)
+            <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>
+                    <img src="{{ public_path('images/'.$projects->image) }}" alt="{{ $projects->title }}"
+                    style="width: 100px; height: auto;">
+                </td>
+                <td>{{ $projects->title }}</td>
+                <td>{{ $projects->description }}</td>
+                <td>{{ $projects->technologies }}</td>
+                <td>{{ $projects->status }}</td>
+            </tr>
             @endforeach
         </tbody>
-    </table>
+    </table>    
 </body>
-
 </html>

@@ -25,6 +25,31 @@ class UserController extends Controller
         );
     }
 
+    public function getData()
+    {
+        //
+        try {
+            $users = User::all();
+
+            return response()->json(
+                [
+                    'success' => true,
+                    'message' => 'Data user berhasil diambil.',
+                    'data' => $users,
+                ],
+            );
+        } catch (\Exception $e) {
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan saat mengambil data user.',
+                    'error' => $e->getMessage(),
+                ],  
+            );
+        }
+    }
+
+
     /**
      * Store a newly created resource in storage.
      */

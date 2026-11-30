@@ -1,103 +1,68 @@
 <!DOCTYPE html>
-<html lang="id">
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Project - {{ $project->title }}</title>
-
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 25px;
-            font-size: 12px;
-        }
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 10px;
-        }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
 
-        .subtitle {
-            text-align: center;
-            color: #555;
-            margin-bottom: 25px;
-        }
+    .subtitle {
+        text-align: center;
+        margin-bottom: 20px;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
 
-        th,
-        td {
-            border: 1px solid #000;
-            padding: 10px;
-            text-align: left;
-        }
+    th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+    }
 
-        th {
-            background-color: #f2f2f2;
-        }
-
-        .gambar {
-            text-align: center;
-            padding: 15px;
-        }
-
-        .gambar img {
-            width: 300px;
-            height: auto;
-        }
+    th {
+        background-color: #f2f2f2;
+    }
     </style>
 </head>
-
 <body>
-
-    <h2>DETAIL PROJECT</h2>
-
-    <p class="subtitle">Laporan Detail Project</p>
-
-    @php
-        $namaGambar = basename($project->image ?? '');
-        $imagePath = public_path('images/' . $namaGambar);
-    @endphp
-
     <table>
         <tr>
-            <th colspan="2" class="gambar">
-                @if (!empty($project->image) && file_exists($imagePath))
-                    <img src="{{ $imagePath }}" alt="{{ $project->title }}">
-                @else
-                    Gambar project tidak tersedia
-                @endif
-            </th>
+            <th colspan="2">
+                    <img src="{{ public_path('images/'.$project->image) }}" alt="{{ $project->title }}"
+                         style="width: 100%; height: auto; object-fit: cover;">           
+             </th>
         </tr>
-
         <tr>
-            <th colspan="2">Informasi Project</th>
+            <th colspan="2">Detail Project</th>
         </tr>
-
         <tr>
-            <td width="30%">Judul</td>
+            <th>Judul</th>
             <td>{{ $project->title }}</td>
         </tr>
-
         <tr>
-            <td>Deskripsi</td>
+            <th>Deskripsi</th>
             <td>{{ $project->description }}</td>
         </tr>
-
         <tr>
-            <td>Teknologi</td>
+            <th>Teknologi</th>
             <td>{{ $project->teknologi }}</td>
         </tr>
-
         <tr>
-            <td>Status</td>
+            <th>Status</th>
             <td>{{ $project->status }}</td>
         </tr>
     </table>
-
 </body>
-
 </html>

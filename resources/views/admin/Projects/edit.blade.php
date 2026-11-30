@@ -1,86 +1,77 @@
-@extends('Admin.template')
+@extends('admin.template')
 
 @section('title', 'Edit Project')
 
 @section('content')
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <h5 class="mb-4">Edit Data Project</h5>
-
-            <form action="{{ route('admin.projects.update', $project->id) }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                @method('PUT')
-
-                <div class="mb-3">
-                    <label class="form-label">Judul Project</label>
-                    <input type="text" name="title" class="form-control" value="{{ old('title', $project->title) }}"
-                        required>
-                    @error('title')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Deskripsi</label>
-                    <textarea name="description" class="form-control" rows="4" required>{{ old('description', $project->description) }}</textarea>
-                    @error('description')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Teknologi</label>
-                    <input type="text" name="technology" class="form-control"
-                        value="{{ old('technology', $project->technology) }}" required>
-                    @error('technology')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select" required>
-                        <option value="Selesai" {{ old('status', $project->status) == 'Selesai' ? 'selected' : '' }}>
-                            Selesai
-                        </option>
-                        <option value="In Progress"
-                            {{ old('status', $project->status) == 'In Progress' ? 'selected' : '' }}>
-                            In Progress
-                        </option>
-                    </select>
-                    @error('status')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Gambar Saat Ini</label><br>
-
-                    @if ($project->images)
-                        <img src="{{ asset('storage/' . $project->images) }}" alt="{{ $project->title }}"
-                            class="img-thumbnail mb-2" style="width: 150px; height: 100px; object-fit: cover;">
-                    @else
-                        <p class="text-muted">Belum ada gambar.</p>
-                    @endif
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label">Ganti Gambar (opsional)</label>
-                    <input type="file" name="images" class="form-control" accept="image/jpeg,image/png,image/webp">
-                    <small class="text-muted">
-                        Kosongkan jika tidak ingin mengganti gambar.
-                    </small>
-                    @error('images')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Simpan Perubahan
-                </button>
-
-                <a href="{{ route('admin.projects.index') }}" class="btn btn-secondary">Batal</a>
-            </form>
-        </div>
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5>Edit Project</h5>
     </div>
+
+    <div class="card-body">
+        <form action="{{ route('admin.projects.update', $project->id) }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            @csrf
+            @method('PUT')
+
+            <div class="mb-3">
+                <label class="form-label">Judul Project</label>
+                <input type="text" name="title"
+                       class="form-control"
+                       value="{{ $project->title }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Deskripsi</label>
+                <textarea name="description"
+                          class="form-control"
+                          rows="4" required>{{ $project->description }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Teknologi</label>
+                <input type="text" name="teknologi"
+                       class="form-control"
+                       value="{{ $project->teknologi }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Status</label>
+                <input type="text" name="status"
+                       class="form-control"
+                       value="{{ $project->status }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Gambar Project</label>
+
+                @if($project->image)
+                    <br>
+                    <img src="{{ asset('images/'.$project->image) }}"
+                         width="100" class="img-thumbnail mb-2">
+                @endif
+
+                <input type="file" name="image"
+                       class="form-control"
+                       accept="image/*">
+
+                <small class="text-muted">
+                    Kosongkan jika tidak ingin mengganti gambar.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Perbarui
+            </button>
+
+            <a href="{{ route('admin.projects.index') }}"
+               class="btn btn-secondary">
+                Kembali
+            </a>
+
+        </form>
+    </div>
+</div>
 @endsection

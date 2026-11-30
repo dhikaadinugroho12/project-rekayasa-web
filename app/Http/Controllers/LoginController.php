@@ -10,12 +10,12 @@ use Illuminate\Support\Facades\Validator;
 
 class LoginController extends Controller
 {
-    //
+
     public function index()
     {
         if (Auth::check()) {
             return redirect()->route('admin.home');
-        } else{
+        } else {
             return view('login');
         }
     }
@@ -27,25 +27,39 @@ class LoginController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('admin.home');
-        } else{
-            session()->flash('error', 'Email atau Password Salah');
-        
+            /** @var User $user */
+            $user = Auth::user();
 
-            return redirect('/login');
+            $user->tokens()->where('name', 'web_admin_token')->delete();
+
+            $token = $user->createToken('web_admin_token')->plainTextToken;
+
+            session(['api_token' => $token]);
+
+            return redirect()->route('admin.home');
+        } else {
+            return redirect('/login')->with('error', 'Email atau Password Salah');
         }
     }
-    
+
     public function actionLogout(Request $request)
     {
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
+
+            $user->tokens()->where('name', 'web_admin_token')->delete();
+        }
+
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect('/login');
     }
 
-    public function register(request $request)
+    public function register(Request $request)
     {
         $validatedData = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -56,7 +70,7 @@ class LoginController extends Controller
         if ($validatedData->fails()) {
             return response()->json([
                 'errors' => $validatedData->errors()
-                ], 422);
+            ], 422);
         }
 
         try {
@@ -67,22 +81,22 @@ class LoginController extends Controller
             ]);
 
             $token = $user->createToken('auth_token')->plainTextToken;
-            
+
             return response()->json([
-                'message' => 'User registered successfully', 
-                'access_token' => $token, 
+                'message' => 'User registered successfully',
+                'access_token' => $token,
                 'token_type' => 'Bearer'
-                ], 201);
+            ], 201);
+
         } catch (\Exception $e) {
-            return response()->json(
-                ['success' => false, 
-                'message' => 'registrasi user gagal', 
+            return response()->json([
+                'success' => false,
+                'message' => 'registrasi user gagal',
                 'error' => $e->getMessage()
-                ],
-                500
-            );
+            ], 500);
         }
     }
+
     public function loginApi(Request $request)
     {
         $credentials = $request->validate([
@@ -90,9 +104,13 @@ class LoginController extends Controller
             'password' => 'required'
         ]);
 
-    $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->first();
+
         if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json(['success' => false, 'message' => 'Email atau password tidak valid'], 401);
+            return response()->json([
+                'success' => false,
+                'message' => 'Email atau password tidak valid'
+            ], 401);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -104,15 +122,15 @@ class LoginController extends Controller
             'token_type' => 'Bearer',
             'user' => $user,
         ]);
-}
+    }
 
-public function logoutApi(Request $request)
-{
-    $request->user()->currentAccessToken()->delete();
+    public function logoutApi(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Logout berhasil',
-    ]);
-}
-}
+        return response()->json([
+            'success' => true,
+            'message' => 'Logout berhasil',
+        ]);
+    }
+}  
