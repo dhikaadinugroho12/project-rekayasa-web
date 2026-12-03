@@ -8,15 +8,20 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
-    {
-        User::updateOrCreate(
+        {
+            User::updateOrCreate(
+
             [
                 'email' => 'dhikaadinugroho12@gmail.com',
             ],
             [
                 'name' => 'Dhika',
-                'password' => Hash::make('12345678'),
+                'password' => Hash::make('password'),
             ]
-        );
+            );
+
+        $this->call([
+            ProjectSeeder::class,
+        ]);
     }
 }

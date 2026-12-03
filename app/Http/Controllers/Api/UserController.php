@@ -9,53 +9,53 @@ use Illuminate\Http\Request;
 class UserController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan halaman Data Users
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
-        $users = User::all();
+        $search = $request->search;
 
-        return response()->json(
-            [
-                'success' => true,
-                'message' => 'Data user berhasil diambil.',
-                'data' => $users,
-            ]
-        );
+        $users = User::when($search, function ($query) use ($search) {
+            $query->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('address', 'like', "%{$search}%")
+                ->orWhere('role', 'like', "%{$search}%");
+        })
+            ->orderBy('id', 'asc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.users.index', compact('users', 'search'));
     }
 
+    /**
+     * Mengambil data user melalui API
+     */
     public function getData()
     {
-        //
         try {
             $users = User::all();
 
-            return response()->json(
-                [
-                    'success' => true,
-                    'message' => 'Data user berhasil diambil.',
-                    'data' => $users,
-                ],
-            );
+            return response()->json([
+                'success' => true,
+                'message' => 'Data user berhasil diambil.',
+                'data' => $users,
+            ]);
         } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'success' => false,
-                    'message' => 'Terjadi kesalahan saat mengambil data user.',
-                    'error' => $e->getMessage(),
-                ],  
-            );
+            return response()->json([
+                'success' => false,
+                'message' => 'Data user gagal dimuat.',
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
-
     /**
-     * Store a newly created resource in storage.
+     * Menambahkan user
      */
     public function store(Request $request)
     {
-        //
         $validate = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
@@ -64,112 +64,101 @@ class UserController extends Controller
             'address' => 'nullable|string',
             'role' => 'nullable|string',
         ]);
+
         $validate['password'] = bcrypt($validate['password']);
 
         $user = User::create($validate);
 
-        return response()->json(
-            [
-                'success' => true,
-                'message' => 'User berhasil dibuat.',
-                'data' => $user,
-            ],
-            201
-        );
+        return response()->json([
+            'success' => true,
+            'message' => 'User berhasil dibuat.',
+            'data' => $user,
+        ], 201);
     }
 
     /**
-     * Display the specified resource.
+     * Menampilkan detail user
      */
     public function show(string $id)
     {
-        //
         try {
             $user = User::findOrFail($id);
 
-            return response()->json(
-                [
-                    'success' => true,
-                    'message' => 'Data user berhasil diambil.',
-                    'data' => $user,
-                ],
-                200
-            );
+            return response()->json([
+                'success' => true,
+                'message' => 'Data user berhasil diambil.',
+                'data' => $user,
+            ], 200);
+
         } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'success' => false,
-                    'message' => 'Data user tidak ditemukan.',
-                    'error' => $e->getMessage(),
-                ],
-                404
-            );
+            return response()->json([
+                'success' => false,
+                'message' => 'Data user tidak ditemukan.',
+                'error' => $e->getMessage(),
+            ], 404);
         }
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data user
      */
     public function update(Request $request, $id)
     {
-        //
         try {
             $user = User::findOrFail($id);
 
-            $data = $request->all();
+            $data = $request->validate([
+                'name' => 'sometimes|required|string|max:255',
+                'email' => 'sometimes|required|email|max:255|unique:users,email,' . $id,
+                'password' => 'nullable|string|min:8',
+                'phone' => 'nullable|string',
+                'address' => 'nullable|string',
+                'role' => 'nullable|string',
+            ]);
 
-            if ($request->has('password')) {
-                $data['password'] = bcrypt($request->password);
+            if (!empty($data['password'])) {
+                $data['password'] = bcrypt($data['password']);
+            } else {
+                unset($data['password']);
             }
 
             $user->update($data);
 
-            return response()->json(
-                [
-                    'success' => true,
-                    'message' => 'User berhasil diperbarui.',
-                    'data' => $user,
-                ],
-                200
-            );
+            return response()->json([
+                'success' => true,
+                'message' => 'User berhasil diperbarui.',
+                'data' => $user,
+            ], 200);
+
         } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'success' => false,
-                    'message' => 'Data user tidak ditemukan.',
-                    'error' => $e->getMessage(),
-                ],
-                404
-            );
+            return response()->json([
+                'success' => false,
+                'message' => 'Data user gagal diperbarui.',
+                'error' => $e->getMessage(),
+            ], 404);
         }
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus user
      */
     public function destroy(string $id)
     {
-        //
         try {
             $user = User::findOrFail($id);
             $user->delete();
 
-            return response()->json(
-                [
-                    'success' => true,
-                    'message' => 'User berhasil dihapus.',
-                ],
-                200
-            );
+            return response()->json([
+                'success' => true,
+                'message' => 'User berhasil dihapus.',
+            ], 200);
+
         } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'success' => false,
-                    'message' => 'Data user tidak ditemukan.',
-                    'error' => $e->getMessage(),
-                ],
-                404
-            );
+            return response()->json([
+                'success' => false,
+                'message' => 'Data user tidak ditemukan.',
+                'error' => $e->getMessage(),
+            ], 404);
         }
     }
 }

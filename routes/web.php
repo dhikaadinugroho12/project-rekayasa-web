@@ -27,10 +27,11 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
         return view('admin.home');
     })->name('home');
 
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-
+    Route::get('/users', function () {
+    return view('admin.users.index');
+    })->name('users.index');
 
     Route::get('/projects/pdf', [AdminProjectController::class, 'exportPdf'])->name('projects.pdf');
-    Route::get('projects/{id}/pdf', [AdminProjectController::class, 'exportPdfById']) ->name('projects.pdfSingle');
+    Route::get('projects/{id}/pdf', [AdminProjectController::class, 'exportPdfById'])->name('projects.pdfSingle');
     Route::resource('projects', AdminProjectController::class);
 });
