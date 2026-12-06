@@ -32,21 +32,6 @@
                     <a href="{{ url('/admin') }}" class="nav-link">Admin</a>
                 </li>
 
-                @guest
-                    <li class="nav-item">
-                        <a href="{{ route('login') }}" class="nav-link">Login</a>
-                    </li>
-                @else
-                    <li class="nav-item">
-                        <form action="{{ route('actionLogout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="nav-link border-0 bg-transparent">
-                                Logout
-                            </button>
-                        </form>
-                    </li>
-                @endguest
-
             </ul>
         </div>
 

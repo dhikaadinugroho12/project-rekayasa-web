@@ -31,6 +31,18 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
             </form>
+            <div class="text-center mt-3">
+                <hr>
+                <h6 class="text-primary fw-bold">
+                    Petunjuk Login
+                </h6>
+                <p class="mb-1 small">
+                    Email: dhikaadinugroho12@gmail.com
+                </p>
+                <p class="mb-1 small">
+                    Password: password
+                </p>
+            </div>
         </div>
     </div>
 </body>
